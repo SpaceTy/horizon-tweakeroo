@@ -1,8 +1,8 @@
 // Puts back the lists `entity_hide` set aside.
 fn tw_entity_restore(
-    value: (Vec<Vertex>, Arc<[StaticSectionSnapshot]>, Vec<[i32; 3]>, StaticCacheFrameStats,),
+    value: (Vec<Vertex>, Arc<[StaticSectionSnapshot]>, Vec<[i32; 3]>, StaticCacheFrameStats, StillSkullFrame,),
     game: &mut Game<'_>,
-) -> (Vec<Vertex>, Arc<[StaticSectionSnapshot]>, Vec<[i32; 3]>, StaticCacheFrameStats,) {
+) -> (Vec<Vertex>, Arc<[StaticSectionSnapshot]>, Vec<[i32; 3]>, StaticCacheFrameStats, StillSkullFrame,) {
     macro_rules! back {
         ($key:literal, $list:expr) => {
             if let Some(saved) = mod_tweakeroo_port::stash::take($key) {

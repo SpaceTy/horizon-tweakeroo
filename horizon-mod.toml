@@ -13,7 +13,7 @@ homepage = "https://github.com/ItsTheLemon/horizon-tweakeroo"
 
 [native]
 game = "26.4.1"
-horizon = "0342a42bd8279d6d5ba4b06ef6f3271b797f5667"
+horizon = "fbf1ec3bd1fa6b7749fb4e9c66f58f94a2e6c5b6"
 mixins = "4b21053b491513f3991272cca1898e39889de06c"
 
 [[native.mixin]]
@@ -63,19 +63,33 @@ target = "horizon_client::game::Game<'_>::entity_geometry"
 kind = "RETURN"
 helper = "src/mixin/entity_restore.rs"
 bindings = [
-    { name = "value", ty = "(Vec<Vertex>, Arc<[StaticSectionSnapshot]>, Vec<[i32; 3]>, StaticCacheFrameStats,)", value = "$value" },
+    { name = "value", ty = "(Vec<Vertex>, Arc<[StaticSectionSnapshot]>, Vec<[i32; 3]>, StaticCacheFrameStats, StillSkullFrame,)", value = "$value" },
     { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
 ]
 
 [[native.mixin]]
-id = "mob_shadows"
-target = "horizon_client::game::entity_shadows::Game<'_>::entity_shadow_casters"
-kind = "RETURN"
-helper = "src/mixin/mob_shadows.rs"
+id = "mob_shadows_prepare"
+target = "horizon_client::game::Game<'_>::entity_geometry"
+kind = "HEAD"
+helper = "src/mixin/mob_shadows_prepare.rs"
 bindings = [
-    { name = "casters", ty = "Vec<(DVec3, f32, f32)>", value = "$value" },
     { name = "game", ty = "&Game<'_>", value = "&*self" },
     { name = "alpha", ty = "f64", value = "alpha" },
+]
+
+[[native.mixin]]
+id = "mob_shadows"
+target = "horizon_client::game::Game<'_>::entity_geometry"
+kind = "WRAP_OPERATION"
+selector = "horizon_client::shadows::in_view"
+require = 1
+ordinal = 0
+helper = "src/mixin/mob_shadows.rs"
+bindings = [
+    { name = "view", ty = "&horizon_client::gfx::JoinedFrusta", value = "$arg0" },
+    { name = "camera", ty = "glam::DVec3", value = "$arg1" },
+    { name = "caster", ty = "&horizon_client::shadows::Caster", value = "$arg2" },
+    { name = "original", ty = "impl FnOnce(&horizon_client::gfx::JoinedFrusta, glam::DVec3, &horizon_client::shadows::Caster) -> bool", value = "$operation" },
 ]
 
 [[native.mixin]]
@@ -90,7 +104,7 @@ helper = "src/mixin/flame.rs"
 bindings = [
     { name = "width", ty = "f32", value = "$value" },
     { name = "game", ty = "&Game<'_>", value = "&*self" },
-    { name = "at", ty = "horizon_core::geometry::Vec3", value = "$local:at:0" },
+    { name = "at", ty = "glam::DVec3", value = "$local:at:0" },
     { name = "alpha", ty = "f64", value = "alpha" },
 ]
 

@@ -13,6 +13,10 @@ pub fn put<T: 'static>(key: &'static str, value: T) {
 pub fn take<T: 'static>(key: &'static str) -> Option<T> {
     STASH.with_borrow_mut(|stash| stash.remove(key)).and_then(|value| value.downcast().ok()).map(|value| *value)
 }
+
+pub fn with<T: 'static, R>(key: &'static str, f: impl FnOnce(&T) -> R) -> Option<R> {
+    STASH.with_borrow(|stash| stash.get(key).and_then(|value| value.downcast_ref::<T>()).map(f))
+}
 /// Whether something is set aside under this name.
 pub fn has(key: &'static str) -> bool {
     STASH.with_borrow(|s| s.contains_key(key))

@@ -249,6 +249,7 @@ impl EditBox {
                 self.move_to(cx, self.value.len(), false);
                 self.highlight = 0;
             }
+            #[cfg(not(target_arch = "wasm32"))]
             _ if e.is_copy() || e.is_cut() => {
                 let (start, end) = self.selection();
                 cx.host.set_clipboard_text(&self.part(start, end));
@@ -256,6 +257,7 @@ impl EditBox {
                     self.insert(cx, "");
                 }
             }
+            #[cfg(not(target_arch = "wasm32"))]
             _ if e.is_paste() => {
                 let text = cx.host.clipboard_text().unwrap_or_default();
                 self.insert(cx, &text);

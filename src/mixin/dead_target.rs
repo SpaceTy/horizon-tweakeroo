@@ -5,7 +5,8 @@ fn tw_dead_target(value: Option<(usize, f64, [f64; 3])>, game: &Game<'_>) -> Opt
         return value;
     }
     let (eye, dir) = game.aim()?;
-    let parents = game.vehicle_parents();
+    let camera_root = game.camera_root_vehicle();
+    let parents = game.vehicle_parents(camera_root);
     let mut alive = game.mobs.clone();
     alive.retain(|m| m.health > 0.0);
     let (i, distance, at) = pick_entity::pick_mob_within(
@@ -14,7 +15,7 @@ fn tw_dead_target(value: Option<(usize, f64, [f64; 3])>, game: &Game<'_>) -> Opt
         dir,
         game.entity_interaction_range(),
         [game.riding, game.remote_camera_id()],
-        game.camera_root_vehicle(),
+        camera_root,
         &|id| parents.get(&id).copied(),
     )?;
     let id = alive[i].id;
